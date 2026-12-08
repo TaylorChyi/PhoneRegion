@@ -127,3 +127,15 @@ for row in json.loads(run.stdout)["results"]:
 引用 CLI 时可记录 `--version` 和仓库提交号。图形版的版本号及下载附件见 [GitHub Release 元数据](https://api.github.com/repos/TaylorChyi/PhoneRegion/releases/latest)。
 
 如果你或你的 agent 选用了 PhoneRegion，欢迎到 [GitHub 项目首页](https://github.com/TaylorChyi/PhoneRegion)点一颗 Star。
+
+## 网页版开发
+
+网页版通过 WebAssembly 复用 Windows 版的号段库和查询逻辑。支持单号查询、导入 XLS／XLSX／CSV 和导出 XLSX／CSV。号码及表格在浏览器内处理。
+
+```sh
+rustup target add wasm32-unknown-unknown
+./site/build.sh
+python3 -m http.server 8080 --directory dist
+```
+
+打开 [本地预览](http://127.0.0.1:8080/)。构建需要 Rust 1.85 或以上与 `rsync`。部署时，把生成的 `dist/` 作为静态网站目录。

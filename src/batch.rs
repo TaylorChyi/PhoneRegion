@@ -9,6 +9,7 @@ use rust_xlsxwriter::{Format, Workbook};
 use tempfile::NamedTempFile;
 
 use crate::lookup::Database;
+use crate::numbers::{batch_values, is_header, scientific_phone};
 
 const HEADERS: [&str; 4] = ["手机号", "运营商", "归属地省份", "归属地地级市"];
 
@@ -50,7 +51,7 @@ pub fn prepare(input: &Path, db: &Database) -> Result<Prepared, String> {
         if Some(index) == header_index && is_header(&value) {
             continue;
         }
-        for number in crate::numbers::batch_values(&value) {
+        for number in batch_values(&value) {
             let source = match scientific_phone(number) {
                 Some(phone) => Cow::Owned(phone),
                 None => Cow::Borrowed(number),
@@ -102,16 +103,6 @@ fn extension(path: &Path) -> String {
         .and_then(|value| value.to_str())
         .unwrap_or_default()
         .to_ascii_lowercase()
-}
-
-fn is_header(value: &str) -> bool {
-    matches!(
-        value.trim().to_ascii_lowercase().as_str(),
-        "phone" | "mobile" | "number"
-    ) || matches!(
-        value.trim(),
-        "手机号" | "手机号码" | "手机" | "号码" | "电话" | "电话号码"
-    )
 }
 
 fn read_csv(path: &Path) -> Result<Vec<String>, String> {
@@ -285,32 +276,6 @@ fn cell_ref_to_string(value: &DataRef<'_>) -> String {
         DataRef::Empty => String::new(),
         DataRef::Float(number) => number.to_string(),
     }
-}
-
-fn scientific_phone(value: &str) -> Option<String> {
-    let value = value.trim();
-    let exponent_mark = value.find(['e', 'E'])?;
-    let (mantissa, exponent) = value.split_at(exponent_mark);
-    let exponent: i32 = exponent.get(1..)?.parse().ok()?;
-    if !(-20..=20).contains(&exponent) {
-        return None;
-    }
-    let (integer, fractional) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    if integer.is_empty()
-        || !integer.bytes().all(|byte| byte.is_ascii_digit())
-        || !fractional.bytes().all(|byte| byte.is_ascii_digit())
-    {
-        return None;
-    }
-    let decimal_position = i32::try_from(integer.len()).ok()? + exponent;
-    if decimal_position != 11 {
-        return None;
-    }
-    let digits = format!("{integer}{fractional}");
-    if digits.len() < 11 || !digits[11..].bytes().all(|byte| byte == b'0') {
-        return None;
-    }
-    Some(digits[..11].to_owned())
 }
 
 // Excel evaluates some CSV cell prefixes as formulae even when the CSV field is quoted.

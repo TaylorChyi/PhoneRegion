@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="查询中国大陆手机号的原号段运营商、省份和地市，支持 Excel 和 CSV 批量处理。">
+  <meta name="color-scheme" content="light dark">
+  <title>PhoneRegion · 手机号归属地查询</title>
+  <link rel="icon" href="./icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/xlsx.full.min.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="content header-content">
+      <div class="brand"><img src="./icon.png" alt="" width="36" height="36">PhoneRegion</div>
+      <a href="https://github.com/TaylorChyi/PhoneRegion">GitHub</a>
+    </div>
+  </header>
+  <main class="content">
+    <div class="intro">
+      <h1>手机号归属地查询</h1>
+      <p>查询中国大陆手机号的原号段运营商、省份和地市。号码和表格始终在浏览器内处理。</p>
+    </div>
+    <p id="database-status" class="database-status" role="status">正在加载号段库…</p>
+    <div class="tools">
+      <section class="panel" aria-labelledby="single-title">
+        <h2 id="single-title">查询单个号码</h2>
+        <form id="lookup-form">
+          <label for="phone">手机号</label>
+          <div class="actions lookup-actions">
+            <input id="phone" type="tel" placeholder="例如 +86 132 1300 0000" autocomplete="off" spellcheck="false" aria-describedby="phone-help">
+            <button class="primary" id="lookup-button" disabled>查询</button>
+          </div>
+          <p id="phone-help" class="help">支持国家区号、空格、括号和短横线。</p>
+        </form>
+        <div class="result" aria-live="polite">
+          <p id="lookup-status" hidden></p>
+          <dl id="lookup-result" hidden>
+            <div><dt>原号段运营商</dt><dd id="carrier"></dd></div>
+            <div><dt>省份</dt><dd id="province"></dd></div>
+            <div><dt>地市</dt><dd id="city"></dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="batch-title">
+        <div class="section-heading">
+          <h2 id="batch-title">批量查询</h2>
+          <a href="./example.csv" download>示例 CSV</a>
+        </div>
+        <p class="help">支持 XLS、XLSX 和 CSV。读取 Excel 首张工作表 A 列或 CSV 首列。</p>
+        <div id="drop-zone" class="drop-zone">
+          <button id="choose-file" type="button" class="secondary" disabled>选择文件</button>
+          <span>也可以将文件拖到这里</span>
+          <input id="batch-file" type="file" accept=".xls,.xlsx,.csv" hidden>
+        </div>
+        <p id="batch-status" class="batch-status" role="status" hidden></p>
+        <div id="export-actions" class="actions" hidden>
+          <button class="secondary" id="export-xlsx" type="button">导出 XLSX</button>
+          <button class="secondary" id="export-csv" type="button">导出 CSV</button>
+        </div>
+      </section>
+    </div>
+    <section id="preview" class="panel preview" aria-labelledby="preview-title" hidden>
+      <h2 id="preview-title">批量结果预览</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="批量结果">
+        <table>
+          <thead><tr><th scope="col">手机号</th><th scope="col">运营商</th><th scope="col">归属地省份</th><th scope="col">归属地地级市</th></tr></thead>
+          <tbody id="preview-rows"></tbody>
+        </table>
+      </div>
+      <p id="preview-note" class="help" hidden></p>
+    </section>
+    <footer class="site-footer">
+      <p>归属地来自号码的原始号段。携号转网后，当前运营商可能不同。号段无法反映手机的实时位置。</p>
+      <div class="footer-links">
+        <a href="https://github.com/TaylorChyi/PhoneRegion/blob/main/data/SOURCE.md">数据来源</a>
+        <a href="https://github.com/TaylorChyi/PhoneRegion/releases">Windows 版</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

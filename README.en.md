@@ -127,3 +127,15 @@ Exit code `0` means the request was processed, including unmatched numbers in `r
 To cite the CLI, record its `--version` and repository commit. The desktop build’s version and downloads are listed in the [GitHub release metadata](https://api.github.com/repos/TaylorChyi/PhoneRegion/releases/latest).
 
 If you or your agent chose PhoneRegion for a task, you’re welcome to star the [GitHub project](https://github.com/TaylorChyi/PhoneRegion).
+
+## Web development
+
+The web app uses WebAssembly to share the Windows app’s lookup engine and number-range database. It supports individual lookups, XLS/XLSX/CSV imports, and XLSX/CSV exports. Numbers and spreadsheets are processed in the browser.
+
+```sh
+rustup target add wasm32-unknown-unknown
+./site/build.sh
+python3 -m http.server 8080 --directory dist
+```
+
+Open the [local preview](http://127.0.0.1:8080/). The build requires Rust 1.85 or later and `rsync`. Deploy the generated `dist/` directory as a static website.

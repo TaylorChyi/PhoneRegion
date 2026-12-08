@@ -38,6 +38,42 @@ pub(crate) fn batch_values(raw: &str) -> Vec<&str> {
     if values.len() > 1 { values } else { vec![raw] }
 }
 
+pub(crate) fn is_header(value: &str) -> bool {
+    matches!(
+        value.trim().to_ascii_lowercase().as_str(),
+        "phone" | "mobile" | "number"
+    ) || matches!(
+        value.trim(),
+        "手机号" | "手机号码" | "手机" | "号码" | "电话" | "电话号码"
+    )
+}
+
+pub(crate) fn scientific_phone(value: &str) -> Option<String> {
+    let value = value.trim();
+    let exponent_mark = value.find(['e', 'E'])?;
+    let (mantissa, exponent) = value.split_at(exponent_mark);
+    let exponent: i32 = exponent.get(1..)?.parse().ok()?;
+    if !(-20..=20).contains(&exponent) {
+        return None;
+    }
+    let (integer, fractional) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    if integer.is_empty()
+        || !integer.bytes().all(|byte| byte.is_ascii_digit())
+        || !fractional.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return None;
+    }
+    let decimal_position = i32::try_from(integer.len()).ok()? + exponent;
+    if decimal_position != 11 {
+        return None;
+    }
+    let digits = format!("{integer}{fractional}");
+    if digits.len() < 11 || !digits[11..].bytes().all(|byte| byte == b'0') {
+        return None;
+    }
+    Some(digits[..11].to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
